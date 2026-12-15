@@ -1,0 +1,12 @@
+# IDE
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+
+# Environment
+.env
+
+# Build
+dist/
