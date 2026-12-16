@@ -1,14 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Zeta Memory",
-  "version": "0.1.4",
+  "version": "0.2.7",
   "description": "제타 AI 채팅의 인물 관계 및 사건 기억 관리",
 
   "content_scripts": [
     {
-      "matches": ["https://zeta-ai.io/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
+      "matches": ["https://frame.pingpong.ai/v2/index.html*"],
+      "js": ["Loader.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["Content.js", "JS/*"],
+      "matches": ["https://frame.pingpong.ai/*"]
     }
   ]
 }
