@@ -1,3 +1,16 @@
+//현재 채팅의 마지막 메시지 원문을 반환
+export function getLastChatText() {
+  const chats = document.querySelectorAll('[role="log"] .chat');
+
+  if (chats.length === 0) {
+    return null;
+  }
+
+  const lastChat = chats[chats.length - 1];
+
+  return lastChat.innerText.trim();
+}
+
 //현재 채팅 영역의 메시지를 수집하여 객체 배열로 반환
 export function getChatMessages() {
   //role이 log인 요소의 하위에 있는 chat 클래스 요소만
