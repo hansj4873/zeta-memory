@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Zeta Memory",
-  "version": "0.5.0",
+  "version": "0.6.1",
   "description": "제타 AI 채팅의 인물 관계 및 사건 기억 관리",
-
+  "permissions": ["storage"],
   "content_scripts": [
     {
       "matches": ["https://zeta-ai.io/*"],
