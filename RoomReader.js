@@ -45,3 +45,73 @@ window.addEventListener("message", (event) => {
     event.origin,
   );
 });
+
+// 기억 관련 기능 실행 요청
+function sendMemoryAction(action) {
+  const chatFrame = getChatFrame();
+
+  if (!chatFrame?.contentWindow) {
+    console.error("채팅 iframe을 찾을 수 없습니다.");
+    return;
+  }
+
+  chatFrame.contentWindow.postMessage(
+    {
+      type: "ZETA_MEMORY_ACTION",
+      action: action,
+    },
+    "https://frame.pingpong.ai",
+  );
+}
+
+// 기억 도우미 메뉴 초기화
+async function initMemoryMenu() {
+  const { createMemoryMenu } = await import(chrome.runtime.getURL("JS/Ui.js"));
+
+  const { container, dialog, promptButton, saveButton, loadButton } =
+    createMemoryMenu();
+
+  // 기억 생성 및 갱신
+  promptButton.addEventListener("click", () => {
+    dialog.close();
+    sendMemoryAction("PROMPT");
+  });
+
+  // 기억 저장
+  saveButton.addEventListener("click", () => {
+    dialog.close();
+    sendMemoryAction("SAVE");
+  });
+
+  // 기억 불러오기
+  loadButton.addEventListener("click", () => {
+    dialog.close();
+    sendMemoryAction("LOAD");
+  });
+
+  // 상단 메뉴에 기억 도우미 배치
+  function insertMemoryMenu() {
+    // 이미 메뉴가 존재하면 종료
+    if (document.getElementById("zeta-memory-menu")) return;
+
+    const modelButton = document.querySelector(
+      '[data-testid="chat-header-model"]',
+    );
+
+    if (!modelButton) return;
+
+    modelButton.parentElement.before(container);
+  }
+
+  insertMemoryMenu();
+
+  // 제타의 화면이 다시 렌더링될 경우 재배치
+  const observer = new MutationObserver(insertMemoryMenu);
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+  });
+}
+
+initMemoryMenu().catch(console.error);
