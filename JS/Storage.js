@@ -11,3 +11,12 @@ export async function getMemory(roomId) {
 
   return result[roomId] ?? null;
 }
+
+// 기억 삭제
+export async function deleteMemory(roomId) {
+  if (!roomId) {
+    throw new Error("대화방 ID가 없습니다.");
+  }
+
+  await chrome.storage.local.remove(roomId);
+}

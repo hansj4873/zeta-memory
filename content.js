@@ -2,6 +2,7 @@ import {
   handleMemoryPrompt,
   handleSaveMemory,
   handleLoadMemory,
+  handleManageMemory,
 } from "./JS/MemoryHandler.js";
 
 // 부모 문서에서 전달한 메시지 수신
@@ -33,6 +34,10 @@ window.addEventListener("message", async (event) => {
 
     case "LOAD":
       await handleLoadMemory();
+      break;
+
+    case "MANAGE":
+      await handleManageMemory();
       break;
 
     default:

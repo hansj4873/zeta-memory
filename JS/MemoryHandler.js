@@ -2,7 +2,8 @@ import { getLastChatText } from "./ChatReader.js";
 import { appendChatMessage } from "./ChatWriter.js";
 import { createMemoryPrompt, updateMemoryPrompt } from "./Prompt.js";
 import { getRoomId } from "./ChatRoom.js";
-import { saveMemory, getMemory } from "./Storage.js";
+import { saveMemory, getMemory, deleteMemory } from "./Storage.js";
+import { createMemoryEditor } from "./Ui.js";
 
 // 저장된 기억 불러오기
 export async function handleLoadMemory() {
@@ -38,33 +39,32 @@ export async function handleSaveMemory() {
       return;
     }
 
-    console.log(text);
+    const { dialog, preview, save } = createMemoryEditor();
 
-    const dialog = document.createElement("dialog");
-    const preview = document.createElement("pre");
-    const save = document.createElement("button");
-    const cancel = document.createElement("button");
+    preview.value = text;
 
-    preview.textContent = text;
-    preview.style.whiteSpace = "pre-wrap";
-
-    save.textContent = "기억 저장 (기존 내용 덮어쓰기)";
-    cancel.textContent = "취소";
+    preview.oninput = () => {
+      preview.setCustomValidity(""); //경고 메시지 일단 끄기
+    };
 
     save.onclick = async () => {
       try {
-        await saveMemory(roomId, text);
+        const editedText = preview.value;
+
+        if (!editedText.trim()) {
+          //입력안하면
+          preview.setCustomValidity("저장할 내용을 입력해주세요."); //경고메시지
+          preview.reportValidity(); //띄우기
+          return;
+        }
+
+        await saveMemory(roomId, editedText);
         console.log("기억 저장 완료");
         dialog.close();
       } catch (error) {
         console.error("기억 저장 실패:", error);
       }
     };
-
-    cancel.onclick = () => dialog.close();
-    dialog.onclose = () => dialog.remove();
-
-    dialog.append(preview, save, cancel);
     document.body.appendChild(dialog);
     dialog.showModal();
   } catch (error) {
@@ -99,5 +99,94 @@ export async function handleMemoryPrompt() {
     }
   } catch (error) {
     console.error("기억 요청문 생성 실패:", error);
+  }
+}
+
+// 저장된 기억 조회, 수정 및 삭제
+export async function handleManageMemory() {
+  try {
+    const roomId = await getRoomId();
+
+    if (!roomId) {
+      console.error("대화방 ID 조회 실패");
+      return;
+    }
+
+    const memory = await getMemory(roomId);
+
+    if (!memory?.trim()) {
+      console.log("저장된 기억이 없습니다.");
+      return;
+    }
+
+    const {
+      dialog,
+      preview,
+      save,
+      confirmDelete,
+      cancelDelete,
+      deleteMessage,
+      setEditMode,
+    } = createMemoryEditor("MANAGE");
+
+    preview.value = memory;
+
+    preview.oninput = () => {
+      preview.setCustomValidity("");
+    };
+
+    // 수정 저장 이벤트
+    save.onclick = async () => {
+      try {
+        const editedText = preview.value;
+
+        if (!editedText.trim()) {
+          preview.setCustomValidity("저장할 내용을 입력해주세요.");
+          preview.reportValidity();
+          return;
+        }
+
+        await saveMemory(roomId, editedText);
+
+        console.log("기억 수정 완료");
+
+        setEditMode(false);
+      } catch (error) {
+        console.error("기억 수정 실패:", error);
+      }
+    };
+
+    // 삭제 확정 이벤트
+    confirmDelete.onclick = async () => {
+      try {
+        confirmDelete.disabled = true;
+        cancelDelete.disabled = true;
+
+        const currentRoomId = await getRoomId();
+
+        if (currentRoomId !== roomId) {
+          deleteMessage.textContent =
+            "대화방이 변경되었습니다. 다시 열어주세요.";
+          return;
+        }
+
+        await deleteMemory(roomId);
+
+        console.log("기억 삭제 완료");
+
+        dialog.close();
+      } catch (error) {
+        console.error("기억 삭제 실패:", error);
+        deleteMessage.textContent = "기억 삭제에 실패했습니다.";
+      } finally {
+        confirmDelete.disabled = false;
+        cancelDelete.disabled = false;
+      }
+    };
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+  } catch (error) {
+    console.error("기억 관리 실패:", error);
   }
 }

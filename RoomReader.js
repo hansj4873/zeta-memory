@@ -68,8 +68,14 @@ function sendMemoryAction(action) {
 async function initMemoryMenu() {
   const { createMemoryMenu } = await import(chrome.runtime.getURL("JS/Ui.js"));
 
-  const { container, dialog, promptButton, saveButton, loadButton } =
-    createMemoryMenu();
+  const {
+    container,
+    dialog,
+    promptButton,
+    saveButton,
+    loadButton,
+    manageButton,
+  } = createMemoryMenu();
 
   // 기억 생성 및 갱신
   promptButton.addEventListener("click", () => {
@@ -87,6 +93,11 @@ async function initMemoryMenu() {
   loadButton.addEventListener("click", () => {
     dialog.close();
     sendMemoryAction("LOAD");
+  });
+
+  manageButton.addEventListener("click", () => {
+    dialog.close();
+    sendMemoryAction("MANAGE");
   });
 
   // 상단 메뉴에 기억 도우미 배치
