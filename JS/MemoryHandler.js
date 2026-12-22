@@ -3,7 +3,7 @@ import { appendChatMessage } from "./ChatWriter.js";
 import { createMemoryPrompt, updateMemoryPrompt } from "./Prompt.js";
 import { getRoomId } from "./ChatRoom.js";
 import { saveMemory, getMemory, deleteMemory } from "./Storage.js";
-import { createMemoryEditor } from "./Ui.js";
+import { createMemoryEditor } from "./UI.js";
 
 // 저장된 기억 불러오기
 export async function handleLoadMemory() {

@@ -6,20 +6,6 @@ function createMemoryButton() {
   button.type = "button";
   button.textContent = "기억 도우미";
 
-  button.style.cssText = `
-    background-color: #333333;
-    color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 6px 12px;
-    margin-right: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    flex-shrink: 0;
-    cursor: pointer;
-  `;
-
   return button;
 }
 
@@ -27,29 +13,9 @@ function createMemoryButton() {
 function createMenuItem(text) {
   const button = document.createElement("button");
 
+  button.className = "zeta-memory-menu-item";
   button.type = "button";
   button.textContent = text;
-
-  button.style.cssText = `
-    width: 100%;
-    padding: 12px 16px;
-    background-color: transparent;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-    white-space: nowrap;
-  `;
-
-  button.addEventListener("mouseenter", () => {
-    button.style.backgroundColor = "#454545";
-  });
-
-  button.addEventListener("mouseleave", () => {
-    button.style.backgroundColor = "transparent";
-  });
 
   return button;
 }
@@ -59,7 +25,6 @@ export function createMemoryMenu() {
   const container = document.createElement("div");
 
   container.id = "zeta-memory-menu";
-  container.style.flexShrink = "0";
 
   // 메인 버튼 생성
   const mainButton = createMemoryButton();
@@ -67,32 +32,15 @@ export function createMemoryMenu() {
   // 모달 생성
   const dialog = document.createElement("dialog");
 
+  dialog.className = "zeta-memory-menu-dialog";
+
   // 모달 외부 클릭 시 닫기 허용
   dialog.setAttribute("closedby", "any");
-
-  dialog.style.cssText = `
-    width: 320px;
-    max-width: 90vw;
-    padding: 20px;
-    background-color: #252525;
-    color: white;
-    border: 1px solid #404040;
-    border-radius: 16px;
-    margin: auto;
-    box-sizing: border-box;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
-  `;
 
   // 모달 제목
   const title = document.createElement("h3");
 
   title.textContent = "기억 도우미";
-
-  title.style.cssText = `
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0 0 16px 0;
-  `;
 
   /// 기능 버튼 생성
   const promptButton = createMenuItem("기억 생성 / 갱신");
@@ -101,10 +49,8 @@ export function createMemoryMenu() {
   const manageButton = createMenuItem("기억 조회(수정/삭제)");
   const closeButton = createMenuItem("닫기");
 
-  // 닫기 버튼 스타일
-  closeButton.style.textAlign = "center";
-  closeButton.style.marginTop = "12px";
-  closeButton.style.color = "#aaaaaa";
+  // 닫기 버튼 전용 클래스 추가
+  closeButton.classList.add("zeta-memory-menu-close");
 
   // 모달 내부 구성
   dialog.append(
@@ -147,110 +93,37 @@ export function createMemoryEditor(mode = "SAVE") {
   const edit = document.createElement("button");
   const remove = document.createElement("button");
 
-  Object.assign(dialog.style, {
-    position: "fixed",
-    inset: "0",
-    margin: "auto",
-    width: "min(600px, 90vw)",
-    maxHeight: "85dvh",
-    boxSizing: "border-box",
-    padding: "24px",
-    backgroundColor: "#222222",
-    color: "#ffffff",
-    border: "1px solid #444444",
-    borderRadius: "16px",
-    overflowY: "auto",
-  });
+  dialog.className = "zeta-memory-editor-dialog";
 
-  Object.assign(preview.style, {
-    display: "block",
-    width: "100%",
-    height: "50dvh",
-    boxSizing: "border-box",
-    padding: "16px",
-    backgroundColor: "#151515",
-    color: "#ffffff",
-    border: "1px solid #444444",
-    borderRadius: "10px",
-    fontSize: "15px",
-    lineHeight: "1.6",
-    resize: "vertical",
-    overflowY: "auto",
-  });
+  preview.className = "zeta-memory-editor-preview";
 
-  Object.assign(buttonGroup.style, {
-    display: "flex",
-    justifyContent: "flex-end",
-    gap: "10px",
-    marginTop: "16px",
-    flexWrap: "wrap",
-  });
+  buttonGroup.className = "zeta-memory-editor-button-group";
 
-  Object.assign(save.style, {
-    padding: "10px 18px",
-    backgroundColor: "#6c4ee3",
-    color: "white",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    fontSize: "14px",
-  });
-
-  Object.assign(cancel.style, {
-    padding: "10px 18px",
-    backgroundColor: "#444444",
-    color: "white",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    fontSize: "14px",
-  });
-
-  Object.assign(edit.style, {
-    padding: "10px 18px",
-    backgroundColor: "#6c4ee3",
-    color: "white",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    fontSize: "14px",
-  });
-
-  Object.assign(remove.style, {
-    padding: "10px 18px",
-    backgroundColor: "#c0392b",
-    color: "white",
-    border: "none",
-    borderRadius: "10px",
-    cursor: "pointer",
-    fontSize: "14px",
-    marginRight: "auto",
-  });
+  // 버튼별 스타일 지정
+  save.className = "zeta-memory-editor-primary";
+  cancel.className = "zeta-memory-editor-cancel";
+  edit.className = "zeta-memory-editor-primary";
+  remove.className = "zeta-memory-editor-danger";
 
   save.textContent = "기억 저장 (기존 내용 덮어쓰기)";
   cancel.textContent = "취소";
   edit.textContent = "수정";
   remove.textContent = "삭제";
 
-  // 삭제 확인용 요소 생성
+  // 삭제 확인용 요소 생성, 버튼 복사로
   const confirmDelete = remove.cloneNode(true);
   const cancelDelete = cancel.cloneNode(true);
   const deleteMessage = document.createElement("p");
 
   confirmDelete.textContent = "삭제 확정";
-  confirmDelete.style.marginRight = "0";
+
+  // 삭제 버튼 왼쪽 정렬
+  remove.classList.add("zeta-memory-editor-remove");
 
   cancelDelete.textContent = "취소";
 
+  deleteMessage.className = "zeta-memory-editor-delete-message";
   deleteMessage.textContent = "현재 대화방의 기억을 정말 삭제하시겠습니까?";
-
-  Object.assign(deleteMessage.style, {
-    color: "#ff6b6b",
-    fontSize: "15px",
-    fontWeight: "bold",
-    textAlign: "center",
-    marginTop: "16px",
-  });
 
   let originalMemory = "";
 
@@ -260,10 +133,6 @@ export function createMemoryEditor(mode = "SAVE") {
 
     if (isEditing) {
       // 수정 상태
-      preview.style.backgroundColor = "#151515";
-      preview.style.border = "1px solid #444444";
-      preview.style.resize = "vertical";
-
       save.textContent = "수정 저장";
       cancel.textContent = "취소";
 

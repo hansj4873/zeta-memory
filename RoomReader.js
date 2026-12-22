@@ -66,7 +66,7 @@ function sendMemoryAction(action) {
 
 // 기억 도우미 메뉴 초기화
 async function initMemoryMenu() {
-  const { createMemoryMenu } = await import(chrome.runtime.getURL("JS/Ui.js"));
+  const { createMemoryMenu } = await import(chrome.runtime.getURL("JS/UI.js"));
 
   const {
     container,
