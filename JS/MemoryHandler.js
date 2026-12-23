@@ -3,7 +3,7 @@ import { appendChatMessage } from "./ChatWriter.js";
 import { createMemoryPrompt, updateMemoryPrompt } from "./Prompt.js";
 import { getRoomId } from "./ChatRoom.js";
 import { saveMemory, getMemory, deleteMemory } from "./Storage.js";
-import { createMemoryEditor } from "./UI.js";
+import { createMemoryEditor, showToast } from "./UI.js";
 
 // 저장된 기억 불러오기
 export async function handleLoadMemory() {
@@ -18,7 +18,7 @@ export async function handleLoadMemory() {
     const memory = await getMemory(roomId);
 
     if (!memory?.trim()) {
-      console.log("저장된 기억이 없습니다.");
+      showToast("저장된 기억이 없습니다.");
       return;
     }
 
@@ -59,8 +59,8 @@ export async function handleSaveMemory() {
         }
 
         await saveMemory(roomId, editedText);
-        console.log("기억 저장 완료");
         dialog.close();
+        showToast("기억을 저장했습니다.");
       } catch (error) {
         console.error("기억 저장 실패:", error);
       }
@@ -115,7 +115,7 @@ export async function handleManageMemory() {
     const memory = await getMemory(roomId);
 
     if (!memory?.trim()) {
-      console.log("저장된 기억이 없습니다.");
+      showToast("저장된 기억이 없습니다.");
       return;
     }
 
@@ -148,9 +148,8 @@ export async function handleManageMemory() {
 
         await saveMemory(roomId, editedText);
 
-        console.log("기억 수정 완료");
-
         setEditMode(false);
+        showToast("기억을 수정했습니다.", dialog);
       } catch (error) {
         console.error("기억 수정 실패:", error);
       }
@@ -172,9 +171,8 @@ export async function handleManageMemory() {
 
         await deleteMemory(roomId);
 
-        console.log("기억 삭제 완료");
-
         dialog.close();
+        showToast("기억을 삭제했습니다.");
       } catch (error) {
         console.error("기억 삭제 실패:", error);
         deleteMessage.textContent = "기억 삭제에 실패했습니다.";

@@ -201,3 +201,17 @@ export function createMemoryEditor(mode = "SAVE") {
     setEditMode,
   };
 }
+
+// 사용자 안내 메시지 표시
+export function showToast(message, parent = document.body) {
+  const toast = document.createElement("div");
+
+  toast.className = "zeta-memory-toast";
+  toast.textContent = message;
+
+  parent.appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 2000);
+}
