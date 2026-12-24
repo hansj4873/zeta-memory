@@ -26,8 +26,7 @@ export function getChatMessages() {
     const contents = getMessageContents(chat);
 
     if (contents.length === 0) {
-      console.log("추출 실패 HTML", chat.outerHTML);
-      console.log("추출 실패 TEXT", chat.innerText);
+      console.log("채팅 추출 실패");
     }
 
     //메시지 객체 생성 후 배열에 추가

@@ -9,9 +9,7 @@ function getRoomId() {
 
 // 채팅 iframe 탐색
 function getChatFrame() {
-  return document.querySelector(
-    'iframe[src^="https://frame.pingpong.ai/v2/index.html"]',
-  );
+  return document.querySelector('iframe[src^="https://frame.pingpong.ai/"]');
 }
 
 // iframe으로부터 메시지 수신
